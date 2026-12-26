@@ -24,14 +24,13 @@ namespace TreasureHunt.Core
 
         private RewardDropModel PickDrop()
         {
-            // TODO: random reward type.
-            throw new NotImplementedException();
+            return _drops[_randomRange(0, _drops.Count)];
         }
 
         private int RollAmount(RewardDropModel drop)
         {
-            // TODO: random amount, both bounds inclusive.
-            throw new NotImplementedException();
+            // The upper bound of the range is exclusive.
+            return _randomRange(drop.MinAmount, drop.MaxAmount + 1);
         }
     }
 }

@@ -35,8 +35,9 @@ namespace TreasureHunt.Core
 
         private void ApplyReward(Reward reward)
         {
-            // TODO: add the amount to the model.
-            throw new NotImplementedException();
+            // Stops at the maximum: an overflow would make the balance negative, and such a save is treated as corrupted.
+            var balance = (long)GetBalance(reward.Id) + reward.Amount;
+            _model.Balances[reward.Id] = (int)Math.Min(balance, int.MaxValue);
         }
     }
 }

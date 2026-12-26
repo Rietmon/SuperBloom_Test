@@ -139,26 +139,34 @@ namespace TreasureHunt.Core
 
         private void ResetRound()
         {
-            // TODO: close all chests, pick the winning one, restore attempts, phase = Playing.
-            throw new NotImplementedException();
+            _model.Chests = new ChestState[_config.ChestCount];
+            _model.WinningIndex = _randomRange(0, _config.ChestCount);
+            _model.AttemptsLeft = _config.MaxAttempts;
+            _model.Phase = RoundPhase.Playing;
         }
 
         private void MarkOpening(int index)
         {
-            // TODO: chest = Opening.
-            throw new NotImplementedException();
+            _model.Chests[index] = ChestState.Opening;
         }
 
         private void MarkClosed(int index)
         {
-            // TODO: chest = Closed, attempts stay the same.
-            throw new NotImplementedException();
+            _model.Chests[index] = ChestState.Closed;
         }
 
         private void ApplyOpenResult(int index)
         {
-            // TODO: winning chest -> phase = Won; empty chest -> spend an attempt, phase = Lost when none are left.
-            throw new NotImplementedException();
+            if (index == _model.WinningIndex)
+            {
+                _model.Chests[index] = ChestState.Winning;
+                _model.Phase = RoundPhase.Won;
+                return;
+            }
+
+            _model.Chests[index] = ChestState.Empty;
+            _model.AttemptsLeft--;
+            if (_model.AttemptsLeft == 0) _model.Phase = RoundPhase.Lost;
         }
     }
 }
