@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using NUnit.Framework;
 using TreasureHunt.Core;
 
@@ -25,7 +24,7 @@ namespace TreasureHunt.Tests
         [Test]
         public void Wallet_AddsToTheSavedBalance_AndSavesTheResult()
         {
-            var storage = new FakeStorage();
+            var storage = new FakeWalletStorage();
             storage.Saved["coins"] = 7;
             var wallet = new WalletController(storage);
 
@@ -38,7 +37,7 @@ namespace TreasureHunt.Tests
         [Test]
         public void Wallet_KeepsTheReward_WhenSavingFails()
         {
-            var wallet = new WalletController(new FakeStorage { IsBroken = true });
+            var wallet = new WalletController(new FakeWalletStorage { IsBroken = true });
 
             Assert.IsFalse(wallet.Add(new Reward("gems", 3)));
 
@@ -48,31 +47,12 @@ namespace TreasureHunt.Tests
         [Test]
         public void Wallet_StopsAtTheMaximum()
         {
-            var wallet = new WalletController(new FakeStorage());
+            var wallet = new WalletController(new FakeWalletStorage());
 
             wallet.Add(new Reward("coins", int.MaxValue));
             wallet.Add(new Reward("coins", 1));
 
             Assert.AreEqual(int.MaxValue, wallet.GetBalance("coins"));
-        }
-
-        private sealed class FakeStorage : IWalletStorage
-        {
-            public bool IsBroken { get; set; }
-            public Dictionary<string, int> Saved { get; private set; } = new Dictionary<string, int>();
-
-            public IReadOnlyDictionary<string, int> Load()
-            {
-                return Saved;
-            }
-
-            public bool TrySave(IReadOnlyDictionary<string, int> balances)
-            {
-                if (IsBroken) return false;
-
-                Saved = new Dictionary<string, int>(balances);
-                return true;
-            }
         }
     }
 }
