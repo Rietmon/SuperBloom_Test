@@ -12,19 +12,28 @@ namespace TreasureHunt.Game
         public event Action<int> ChestClicked;
 
         [SerializeField] private GridLayoutGroup _grid;
+        [SerializeField] private float _maxCellSize = 320f;
+
         [SerializeField] private ChestView _chestPrefab;
 
         private readonly List<ChestView> _chests = new List<ChestView>();
 
+        private int _chestCount;
         private float _openDuration;
+
+        private static float GetCellSize(float areaSize, float spacing, int cellCount)
+        {
+            return (areaSize - spacing * (cellCount - 1)) / cellCount;
+        }
 
         /// <summary>Shows a new board where every chest is closed.</summary>
         public void ShowBoard(int chestCount, float openDuration)
         {
+            _chestCount = chestCount;
             _openDuration = openDuration;
 
-            CreateMissingChests(chestCount);
-            FitGrid(chestCount);
+            CreateMissingChests();
+            FitGrid();
 
             for (var i = 0; i < _chests.Count; i++)
             {
@@ -38,10 +47,16 @@ namespace TreasureHunt.Game
             _chests[index].Show(state, _openDuration);
         }
 
-        // Existing chests are kept, so each one is initialized and subscribed exactly once.
-        private void CreateMissingChests(int chestCount)
+        // The window was resized or the phone was rotated. The grid must be on the same object to get this call.
+        private void OnRectTransformDimensionsChange()
         {
-            while (_chests.Count < chestCount)
+            if (_chestCount > 0) FitGrid();
+        }
+
+        // Existing chests are kept, so each one is initialized and subscribed exactly once.
+        private void CreateMissingChests()
+        {
+            while (_chests.Count < _chestCount)
             {
                 var chest = Instantiate(_chestPrefab, _grid.transform);
                 chest.Initialize(_chests.Count);
@@ -50,10 +65,29 @@ namespace TreasureHunt.Game
             }
         }
 
-        private void FitGrid(int chestCount)
+        // Tries every number of columns and keeps the one with the biggest chests, so any count fits without scrolling.
+        private void FitGrid()
         {
-            // TODO: pick the number of columns and the cell size so that any count fits without scrolling.
-            throw new NotImplementedException();
+            var area = ((RectTransform)_grid.transform).rect.size;
+            var bestColumns = 1;
+            var bestSize = 0f;
+
+            for (var columns = 1; columns <= _chestCount; columns++)
+            {
+                var rows = Mathf.CeilToInt((float)_chestCount / columns);
+                var size = Mathf.Min(
+                    GetCellSize(area.x, _grid.spacing.x, columns),
+                    GetCellSize(area.y, _grid.spacing.y, rows));
+
+                if (size <= bestSize) continue;
+
+                bestColumns = columns;
+                bestSize = size;
+            }
+
+            _grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            _grid.constraintCount = bestColumns;
+            _grid.cellSize = Vector2.one * Mathf.Min(bestSize, _maxCellSize);
         }
 
         private void OnChestClicked(int index)

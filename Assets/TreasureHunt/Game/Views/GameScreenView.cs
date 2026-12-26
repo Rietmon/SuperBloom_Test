@@ -89,8 +89,11 @@ namespace TreasureHunt.Game
 
         private string FormatWin(Reward reward, bool isSaved)
         {
-            // TODO: "You Win! +50 Coins", plus "Progress not saved" when the wallet could not be saved.
-            throw new NotImplementedException();
+            // The boot has already checked that every reward of the config is in the catalog.
+            _rewardCatalog.TryGet(reward.Id, out var definition);
+
+            var text = $"You Win! +{reward.Amount} {definition.Title}";
+            return isSaved ? text : $"{text}\nProgress not saved";
         }
 
         private void OnStartButtonClicked()
