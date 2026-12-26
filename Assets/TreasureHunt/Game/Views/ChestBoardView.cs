@@ -7,16 +7,18 @@ using UnityEngine.UI;
 namespace TreasureHunt.Game
 {
     /// <summary>Creates the chests, reuses them between rounds and reports taps by chest index.</summary>
+    [RequireComponent(typeof(GridLayoutGroup))]
     public sealed class ChestBoardView : MonoBehaviour
     {
         public event Action<int> ChestClicked;
 
-        [SerializeField] private GridLayoutGroup _grid;
-        [SerializeField] private float _maxCellSize = 320f;
+        [SerializeField] private float _maxCellSize = 260f;
 
         [SerializeField] private ChestView _chestPrefab;
 
         private readonly List<ChestView> _chests = new List<ChestView>();
+
+        private GridLayoutGroup _grid;
 
         private int _chestCount;
         private float _openDuration;
@@ -47,7 +49,12 @@ namespace TreasureHunt.Game
             _chests[index].Show(state, _openDuration);
         }
 
-        // The window was resized or the phone was rotated. The grid must be on the same object to get this call.
+        private void Awake()
+        {
+            _grid = GetComponent<GridLayoutGroup>();
+        }
+
+        // The window was resized or the phone was rotated.
         private void OnRectTransformDimensionsChange()
         {
             if (_chestCount > 0) FitGrid();
@@ -65,29 +72,34 @@ namespace TreasureHunt.Game
             }
         }
 
-        // Tries every number of columns and keeps the one with the biggest chests, so any count fits without scrolling.
+        // Tries every number of columns, so any count fits without scrolling. The biggest chests win.
+        // Several options usually reach the maximum size: then the one with the fewest gaps in the last row wins.
         private void FitGrid()
         {
             var area = ((RectTransform)_grid.transform).rect.size;
             var bestColumns = 1;
             var bestSize = 0f;
+            var bestGaps = int.MaxValue;
 
             for (var columns = 1; columns <= _chestCount; columns++)
             {
                 var rows = Mathf.CeilToInt((float)_chestCount / columns);
                 var size = Mathf.Min(
                     GetCellSize(area.x, _grid.spacing.x, columns),
-                    GetCellSize(area.y, _grid.spacing.y, rows));
+                    GetCellSize(area.y, _grid.spacing.y, rows),
+                    _maxCellSize);
+                var gaps = rows * columns - _chestCount;
 
-                if (size <= bestSize) continue;
+                if (size < bestSize || (size == bestSize && gaps > bestGaps)) continue;
 
                 bestColumns = columns;
                 bestSize = size;
+                bestGaps = gaps;
             }
 
             _grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             _grid.constraintCount = bestColumns;
-            _grid.cellSize = Vector2.one * Mathf.Min(bestSize, _maxCellSize);
+            _grid.cellSize = Vector2.one * bestSize;
         }
 
         private void OnChestClicked(int index)
