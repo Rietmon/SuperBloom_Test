@@ -8,6 +8,9 @@ namespace TreasureHunt.Core
     {
         public event Action<string, int> BalanceChanged;
 
+        /// <summary>The save could not be understood, so the balances have started from zero.</summary>
+        public bool IsSaveCorrupted { get; }
+
         public IReadOnlyCollection<string> RewardIds => _model.Balances.Keys;
 
         private readonly IWalletStorage _storage;
@@ -16,7 +19,8 @@ namespace TreasureHunt.Core
         public WalletController(IWalletStorage storage)
         {
             _storage = storage;
-            _model = new WalletModel(storage.Load());
+            IsSaveCorrupted = !storage.TryLoad(out var balances);
+            _model = new WalletModel(balances);
         }
 
         public int GetBalance(string rewardId)

@@ -20,20 +20,23 @@ namespace TreasureHunt.Tests
             _delay = new ManualDelay();
             _storage = new FakeWalletStorage();
             _storage.Saved["coins"] = 5;
-            _screen = new FakeGameScreen();
-
-            // "Random" always takes the minimum: chest 0 wins and gives 10 coins.
-            var round = new RoundController(
-                new RoundConfigModel(3, 1, 2f), _delay.Wait, (min, max) => min, CancellationToken.None);
-            var rewards = new RewardController(new[] { new RewardDropModel("coins", 10, 50) }, (min, max) => min);
-
-            new GameFlowSystem(round, rewards, new WalletController(_storage), _screen).Run();
+            Launch();
         }
 
         [Test]
         public void Launch_ShowsTheSavedBalance()
         {
             AssertShown("Balance 5 coins", "Menu");
+        }
+
+        [Test]
+        public void CorruptedSave_IsShownToThePlayer()
+        {
+            _storage.IsCorrupted = true;
+
+            Launch();
+
+            AssertShown("Menu, save is corrupted");
         }
 
         [Test]
@@ -62,6 +65,18 @@ namespace TreasureHunt.Tests
 
             AssertShown("Loss", "Chest 1 Empty", "Attempts 0/1");
             Assert.AreEqual(5, _storage.Saved["coins"]);
+        }
+
+        private void Launch()
+        {
+            _screen = new FakeGameScreen();
+
+            // "Random" always takes the minimum: chest 0 wins and gives 10 coins.
+            var round = new RoundController(
+                new RoundConfigModel(3, 1, 2f), _delay.Wait, (min, max) => min, CancellationToken.None);
+            var rewards = new RewardController(new[] { new RewardDropModel("coins", 10, 50) }, (min, max) => min);
+
+            new GameFlowSystem(round, rewards, new WalletController(_storage), _screen).Run();
         }
 
         // Leaves only what was shown after the chest has opened.

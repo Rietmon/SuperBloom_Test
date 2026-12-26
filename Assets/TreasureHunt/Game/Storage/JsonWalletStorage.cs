@@ -44,21 +44,23 @@ namespace TreasureHunt.Game
             return JsonUtility.ToJson(save, true);
         }
 
-        public IReadOnlyDictionary<string, int> Load()
+        public bool TryLoad(out IReadOnlyDictionary<string, int> balances)
         {
-            if (!File.Exists(_path)) return new Dictionary<string, int>();
+            balances = new Dictionary<string, int>();
+            if (!File.Exists(_path)) return true;
 
             // Outside of the try: a file that cannot be read is not the same as a corrupted one.
             var json = File.ReadAllText(_path);
 
             try
             {
-                return Parse(json);
+                balances = Parse(json);
+                return true;
             }
             catch (ArgumentException exception)
             {
                 Debug.LogWarning($"The wallet file is corrupted, starting from zero: {exception.Message}");
-                return new Dictionary<string, int>();
+                return false;
             }
         }
 

@@ -9,7 +9,7 @@ namespace TreasureHunt.Game
         event Action StartClicked;
         event Action<int> ChestClicked;
 
-        void ShowMenu();
+        void ShowMenu(bool isSaveCorrupted);
         void ShowRound(int chestCount, float openDuration);
         void ShowWin(Reward reward, bool isSaved);
         void ShowLoss();

@@ -37,10 +37,10 @@ namespace TreasureHunt.Game
             SetStatus(status == BootStatus.Loading ? "Loading..." : "Can't load the game");
         }
 
-        public void ShowMenu()
+        public void ShowMenu(bool isSaveCorrupted)
         {
             SetStartAvailable(true);
-            SetStatus(string.Empty);
+            SetStatus(isSaveCorrupted ? "The save file is damaged\nStarting from zero" : string.Empty);
         }
 
         public void ShowRound(int chestCount, float openDuration)

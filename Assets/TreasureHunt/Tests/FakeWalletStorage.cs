@@ -7,11 +7,14 @@ namespace TreasureHunt.Tests
     internal sealed class FakeWalletStorage : IWalletStorage
     {
         public bool IsBroken { get; set; }
+        public bool IsCorrupted { get; set; }
+
         public Dictionary<string, int> Saved { get; private set; } = new Dictionary<string, int>();
 
-        public IReadOnlyDictionary<string, int> Load()
+        public bool TryLoad(out IReadOnlyDictionary<string, int> balances)
         {
-            return Saved;
+            balances = IsCorrupted ? new Dictionary<string, int>() : Saved;
+            return !IsCorrupted;
         }
 
         public bool TrySave(IReadOnlyDictionary<string, int> balances)

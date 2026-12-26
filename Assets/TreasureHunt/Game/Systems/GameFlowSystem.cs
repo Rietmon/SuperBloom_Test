@@ -56,7 +56,7 @@ namespace TreasureHunt.Game
                 _screen.ShowBalance(rewardId, _wallet.GetBalance(rewardId));
             }
 
-            _screen.ShowMenu();
+            _screen.ShowMenu(_wallet.IsSaveCorrupted);
         }
 
         private void OnStartClicked()

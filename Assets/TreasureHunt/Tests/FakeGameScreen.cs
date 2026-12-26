@@ -23,9 +23,9 @@ namespace TreasureHunt.Tests
             ChestClicked?.Invoke(index);
         }
 
-        public void ShowMenu()
+        public void ShowMenu(bool isSaveCorrupted)
         {
-            Shown.Add("Menu");
+            Shown.Add(isSaveCorrupted ? "Menu, save is corrupted" : "Menu");
         }
 
         public void ShowRound(int chestCount, float openDuration)

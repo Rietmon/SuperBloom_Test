@@ -31,7 +31,8 @@ namespace TreasureHunt.Tests
         [Test]
         public void FirstLaunch_StartsFromZero()
         {
-            CollectionAssert.IsEmpty(new JsonWalletStorage(_path).Load());
+            Assert.IsTrue(new JsonWalletStorage(_path).TryLoad(out var loaded));
+            CollectionAssert.IsEmpty(loaded);
         }
 
         [Test]
@@ -44,7 +45,8 @@ namespace TreasureHunt.Tests
             var balances = new Dictionary<string, int> { ["coins"] = 37, ["gems"] = 5 };
             Assert.IsTrue(first.TrySave(balances));
 
-            CollectionAssert.AreEquivalent(balances, new JsonWalletStorage(_path).Load());
+            Assert.IsTrue(new JsonWalletStorage(_path).TryLoad(out var loaded));
+            CollectionAssert.AreEquivalent(balances, loaded);
         }
 
         [TestCase("", TestName = "Corrupted_Empty")]
@@ -57,7 +59,8 @@ namespace TreasureHunt.Tests
             File.WriteAllText(_path, json);
             LogAssert.Expect(LogType.Warning, new Regex("corrupted"));
 
-            CollectionAssert.IsEmpty(new JsonWalletStorage(_path).Load());
+            Assert.IsFalse(new JsonWalletStorage(_path).TryLoad(out var loaded));
+            CollectionAssert.IsEmpty(loaded);
         }
 
         [Test]
