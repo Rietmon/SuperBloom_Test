@@ -26,7 +26,7 @@ Code split in two assemblies:
 | `*Model`        | Raw data. Round state and wallet are internal, configs are public but readonly | Everything other                       |
 | `*View`         | Shows what asked and tells about input                                         | Controllers and rules                  |
 
-Who controls whom, from top to bottom. Blue - Core, green - Game. 'IWalletStorage' itself is defined in Core but implemented in Game.
+Who controls whom, from top to bottom. Blue - Core, green - Game. `IWalletStorage` itself is defined in Core but implemented in Game.
 
 ```mermaid
 flowchart TD
@@ -54,25 +54,25 @@ flowchart TD
 
 One click on a chest from begin to end:
 
-1. 'ChestView' tells about a click, 'GameFlowSystem' sends the chest number to 'RoundController'
-2. 'RoundController' closes the previous chest, if it's opening right now, and cancels its await. No attempt is spent
-3. New chest transits to 'Opening' state and controller waits 'T' seconds
+1. `ChestView` tells about a click, `GameFlowSystem` sends the chest number to `RoundController`
+2. `RoundController` closes the previous chest, if it's opening right now, and cancels its await. No attempt is spent
+3. New chest transits to `Opening` state and controller waits `T` seconds
 4. When the await is finished, the controller decides whether the chest wins or is empty (the last empty one means a loss) and raises events
-5. When Win 'GameFlowSystem' asks for a reward from 'RewardController', send it to 'WalletController' and shows a result
+5. When Win `GameFlowSystem` asks for a reward from `RewardController`, send it to `WalletController` and shows a result
 
 ### Why separate this way
 
-- **Cancel can be tested without a real delay.** The delay is passed into 'RoundController' from outside. In tests it is replaced with 'ManualDelay' and the test decides when the opening is finished.
-- **Rules don't depend on the engine or on views.** The compiler watches the first: 'Core' doesn't have references to Unity. View only draws and tells about input. So layout for phones (`5998a02`) didn't affect anything except views and the scene.
-- **The whole flow can be tested without scene**. 'GameFlowSystem' managing view through 'IGameScreenView', so tests uses a fake class.
-- **New reward type doesn't require new code.** Create a 'RewardDefinitionAsset', add it to the reward catalog and to 'Reward Drops' in 'GameConfig'. Without the second step it never drops.
-- **Config can come from a server.** Implement another 'IConfigProvider' and change one line in 'GameBootstrap'. Validation stays the same.
+- **Cancel can be tested without a real delay.** The delay is passed into `RoundController` from outside. In tests it is replaced with `ManualDelay` and the test decides when the opening is finished.
+- **Rules don't depend on the engine or on views.** The compiler watches the first: `Core` doesn't have references to Unity. View only draws and tells about input. So layout for phones (`5998a02`) didn't affect anything except views and the scene.
+- **The whole flow can be tested without scene**. `GameFlowSystem` managing view through `IGameScreenView`, so tests uses a fake class.
+- **New reward type doesn't require new code.** Create a `RewardDefinitionAsset`, add it to the reward catalog and to `Reward Drops` in `GameConfig`. Without the second step it never drops.
+- **Config can come from a server.** Implement another `IConfigProvider` and change one line in `GameBootstrap`. Validation stays the same.
 - **Bad data shows up at load, not in the middle of a round.** An invalid catalog or config stops the game before the Start button becomes available. A damaged save doesn't stop it: the player sees a message and starts from zero. If progress can't be saved, the player sees a message too.
 
 ### Trade-offs
 
 - **There are more layers than 9 chests need.** I made the project with growth in mind, so rules and flows can be tested. Cost: to follow one click you have to open several files. For a PROTOTYPE I would leave only a single assembly and read configs right from the asset.
-- **Json instead of 'PlayerPrefs'.** PlayerPrefs don't report a failed save, but writing a file does. Cost: the balance is easy to edit. In a real game it would be encrypted or saved remotely.
+- **Json instead of `PlayerPrefs`.** PlayerPrefs don't report a failed save, but writing a file does. Cost: the balance is easy to edit. In a real game it would be encrypted or saved remotely.
 - **A corrupted save starts from zero.** The player sees the message, but there is no backup. It is worth adding in production, not in a test task.
 - **Data is checked only at boot.** The rest of the code doesn't need null-checks. Cost: one mistake in the configs and the game won't run.
 
@@ -85,4 +85,4 @@ I work with Claude Code. First we argue about the architecture, and only after t
 
 Mistakes it made (both are fixed):
 - **A win could be lost.** The code raised the chest event before the win event, so an exception while drawing chests could leave the player without a reward. AI advised to keep it, I insisted. Now the win event goes first.
-- **The save system couldn't report a failed save.** AI wanted to keep the balance in 'PlayerPrefs' and return 'false' if saving failed. But 'PlayerPrefs.Save()' returns nothing, so the player would never see "Progress not saved". I moved the save system to a Json file.
+- **The save system couldn't report a failed save.** AI wanted to keep the balance in `PlayerPrefs` and return `false` if saving failed. But `PlayerPrefs.Save()` returns nothing, so the player would never see "Progress not saved". I moved the save system to a Json file.
